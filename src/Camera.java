@@ -82,7 +82,7 @@ public class Camera implements Securizabil,Informatii {
 
   @Override
   public String toString(){
-    return "Camera " + ", este de " + lungime + "x" + latime + "x" + inaltime + ".\nAre " + nrFerestre + " ferestre, si peretii " + culoarePereti + ".";
+    return "Camera este de " + lungime + "x" + latime + "x" + inaltime + ".\nAre " + nrFerestre + " ferestre, si peretii " + culoarePereti + ".";
   }
 
   @Override
