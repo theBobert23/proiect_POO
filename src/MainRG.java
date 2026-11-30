@@ -77,8 +77,10 @@ public class MainRG {
 //          System.out.println("\nBucatarie #" + (i + 1));
 //          System.out.println(bucatarii.get(i));
 //      }
+
+        FereastraRG f = new FereastraRG();
         
-        alegeTerminal();
+        //alegeTerminal();
     }
     
     public static void alegeTerminal(){
