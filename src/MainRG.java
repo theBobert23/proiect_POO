@@ -52,6 +52,11 @@ public class MainRG {
             if(dormitor.areBalcon())
                 dormitor.setTelevizor(false);
         }
+System.out.println("DORMITOARE DIN 3 in 3");
+for (int i = 0; i < dormitoare.size(); i += 3) {
+    System.out.println("\nDormitor #" + (i + 1));
+    System.out.println(dormitoare.get(i));
+}
 
         bucatarii.add(new Bucatarie());
         bucatarii.add(new Bucatarie(c2, 6, 500, true, 4, "granit"));
@@ -64,19 +69,7 @@ public class MainRG {
         bucatarii.add(new Bucatarie(c4, 6, 400, true, 4, "marmura"));
         bucatarii.add(new Bucatarie(c2, 2, 50, false, 2, "laminat"));
 
-//      // Afisare dormitoare
-//      System.out.println("=== LISTA DORMITOARE ===");
-//      for (int i = 0; i < dormitoare.size(); i++) {
-//          System.out.println("\nDormitor #" + (i + 1));
-//          System.out.println(dormitoare.get(i));
-//      }
-//
-//      // Afisare bucatarii
-//      System.out.println("\n=== LISTA BUCATARII ===");
-//      for (int i = 0; i < bucatarii.size(); i++) {
-//          System.out.println("\nBucatarie #" + (i + 1));
-//          System.out.println(bucatarii.get(i));
-//      }
+
         
         alegeTerminal();
     }
@@ -292,3 +285,5 @@ public class MainRG {
         }
     }
 }
+
+    
