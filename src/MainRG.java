@@ -12,6 +12,8 @@ public class MainRG {
         LOCURI, CAFEA, HOTA, ARZATOARE, BLAT, NUL  
     }
 
+    enum Tip { DORMITOR, BUCATARIE }
+
     // VAR PT FILTRE
     private static int FnrDulapuri, Ftemp;
     private static String Fpat;
@@ -242,20 +244,32 @@ public class MainRG {
 
     public static void afisareFiltrata(ArrayList<Dormitor> vec, ConditieDormitor c1, ConditieDormitor c2){
 
+        int k =0;
+
         for(Dormitor d : vec){
-            if(satisface(d, c1, c2))
+            if(satisface(d, c1, c2)){
+                k++;
                 System.out.println("--------------\n" + d + "\n");
+            }
+        }
+
+        if(k == 0){
+            System.out.println("Nu exista dormitoare cu conditiile introduse.");
         }
 
     }
 
     public static void afisareFiltrata(ArrayList<Bucatarie> vec, ConditieBucatarie c1, ConditieBucatarie c2){
+        int k = 0;
 
         for(Bucatarie b : vec){
             if(satisface(b, c1, c2))
                 System.out.println("--------------\n" + b + "\n");
         }
 
+        if(k == 0){
+            System.out.println("Nu exista dormitoare cu conditiile introduse.");
+        }
     }
 
     public static boolean satisface(Dormitor d, ConditieDormitor c1, ConditieDormitor c2){
@@ -293,4 +307,37 @@ public class MainRG {
             default: return false;
         }
     }
+
+    public static ArrayList<Bucatarie> getBucatarii(){
+        return bucatarii;
+    }
+
+    public static String getBucatariiString(){
+        StringBuffer s = new StringBuffer();
+        s.append("===VECTOR BUCATARII===").append('\n');
+
+        for(Bucatarie b : bucatarii){
+            s.append("Bucatarie #" + bucatarii.indexOf(b)).append('\n');
+            s.append(b).append('\n');
+        }
+
+        return s.toString();
+    }
+
+    public static ArrayList<Dormitor> getDormitoare(){
+        return dormitoare;
+    }
+
+    public static String getDormitoareString(){
+        StringBuffer s = new StringBuffer();
+        s.append("===VECTOR DORMITOARE===").append('\n');
+
+        for(Dormitor d : dormitoare){
+            s.append("Dormitor #" + dormitoare.indexOf(d)).append('\n');
+            s.append(d).append('\n');
+        }
+
+        return s.toString();
+    }
+
 }
