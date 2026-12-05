@@ -1,8 +1,12 @@
 import java.util.ArrayList;
 import java.util.Arrays; // pt Arrays.asList()
 import java.util.Scanner;
+import java.io.*;
 
 public class MainRG {
+
+    static final String dorF = "dormitoare.txt";
+    static final String bucF = "bucatarii.txt";
 
     enum ConditieDormitor {
         PAT, DULAPURI, BALCON, TV, TEMPERATURA, NUL  
@@ -31,54 +35,9 @@ public class MainRG {
 
     public static void main(String[] args) {
         
-
-        Camera c1 = new Camera(),
-            c2 = new Camera(4.5, 3.5, 2, 3, false, "galbeni", "0001"),
-            c3 = new Camera(2, 3, 1.8, 3, true, "albi", "1234"),
-            c4 = new Camera(2, 2, 2, 1, false, "rosii", "4321");
-
-
-        dormitoare.add(new Dormitor());
-        dormitoare.add(new Dormitor(c1, "matrimonial", 2, true, true, 21.5));
-        dormitoare.add(new Dormitor(c2, "single", 1, false, false, 20.0));
-        dormitoare.add(new Dormitor(c3, "king-size", 3, true, true, 22.0));
-        dormitoare.add(new Dormitor(dormitoare.get(1)));
-        dormitoare.add(new Dormitor(c1, "matrimonial", 2, false, true, 21.0));
-        dormitoare.add(new Dormitor(c4, "single", 1, true, false, 19.5));
-        dormitoare.add(new Dormitor(dormitoare.get(0)));
-        dormitoare.add(new Dormitor(dormitoare.get(3)));
-        dormitoare.add(new Dormitor(c2, "single", 1, false, true, 20.5));
-
-
-        for(Dormitor dormitor : dormitoare){
-            if(dormitor.areBalcon())
-                dormitor.setTelevizor(false);
-        }
-
-        bucatarii.add(new Bucatarie());
-        bucatarii.add(new Bucatarie(c2, 6, 500, true, 4, "granit"));
-        bucatarii.add(new Bucatarie(c3, 2, 100, true, 2, "laminat"));
-        bucatarii.add(new Bucatarie(bucatarii.get(1)));
-        bucatarii.add(new Bucatarie(c2, 8, 1000, true, 5, "cuart"));
-        bucatarii.add(new Bucatarie(bucatarii.get(2)));
-        bucatarii.add(new Bucatarie(bucatarii.get(4)));
-        bucatarii.add(new Bucatarie(c1, 4, 250, false, 4, "lemn"));
-        bucatarii.add(new Bucatarie(c4, 6, 400, true, 4, "marmura"));
-        bucatarii.add(new Bucatarie(c2, 2, 50, false, 2, "laminat"));
-
-//      // Afisare dormitoare
-//      System.out.println("=== LISTA DORMITOARE ===");
-//      for (int i = 0; i < dormitoare.size(); i++) {
-//          System.out.println("\nDormitor #" + (i + 1));
-//          System.out.println(dormitoare.get(i));
-//      }
-//
-//      // Afisare bucatarii
-//      System.out.println("\n=== LISTA BUCATARII ===");
-//      for (int i = 0; i < bucatarii.size(); i++) {
-//          System.out.println("\nBucatarie #" + (i + 1));
-//          System.out.println(bucatarii.get(i));
-//      }
+        initVectori();
+        updateFisier(dorF);
+        updateFisier(bucF);
 
         FereastraRG f = new FereastraRG();
         
@@ -338,6 +297,177 @@ public class MainRG {
         }
 
         return s.toString();
+    }
+
+    public static void initVectori(){
+
+        updateBucatarii();
+        updateDorimtoare();
+
+    }
+   
+    public static void updateDorimtoare(){
+        try {
+            BufferedReader file = new BufferedReader(new FileReader(dorF));
+
+            String linie;
+            boolean ok = true;
+
+            //pt prima linie ===VEC X===
+            file.readLine();
+
+            do{
+
+                Camera c;
+
+                double lungime, latime, inaltime, temp;
+                int nrFerestre, nrDulapuri;
+                String pereti, pat;
+                boolean balcon, tv;
+                String[] cuv, val;
+
+                //Index
+                linie = file.readLine();
+                if(linie == null) break;
+
+                //Var pt camera
+                linie = file.readLine();
+                if(linie == null) break;
+                
+                cuv = linie.split(" ");
+                cuv[3] = cuv[3].substring(0, cuv[3].length()-1); // sterge punctul de la sfarsit
+                val = cuv[3].split("x");
+
+                lungime = Double.parseDouble(val[0]);
+                latime = Double.parseDouble(val[1]);
+                inaltime = Double.parseDouble(val[2]);
+                
+                linie = file.readLine();
+                if(linie == null) break;
+
+                cuv = linie.split(" ");
+                nrFerestre = Integer.parseInt(cuv[1]);
+                pereti = cuv[5].substring(0, cuv[5].length()-1);
+
+
+                c = new Camera(lungime, latime, inaltime, nrFerestre, pereti);
+                
+                System.out.println(c);
+                //Var pt dormitor
+                linie = file.readLine();
+                if(linie == null) break;
+
+                cuv = linie.split(" ");
+                pat = cuv[4].substring(0, cuv[4].length() - 1);
+                nrDulapuri = Integer.parseInt(cuv[6].substring(0, cuv[6].length()-1));
+                balcon = cuv[8].equals("Da,") ? true : false;
+                tv = cuv[10].equals("Da,") ? true : false;
+                temp = Double.parseDouble(cuv[cuv.length-1].substring(0, cuv[cuv.length-1].length() - 3));
+                
+
+                dormitoare.add(new Dormitor(c, pat, nrDulapuri, balcon, tv, temp));
+
+            }while(ok);
+
+            file.close();
+        }catch(IOException e){
+            System.out.println("Exceptie la citiread din fisier: " + e);
+        }
+    }
+
+    public static void updateBucatarii(){
+        try {
+            BufferedReader file = new BufferedReader(new FileReader(bucF));
+
+            String linie;
+            boolean ok = true;
+
+            //pt prima linie ===VEC X===
+            file.readLine();
+
+            do{
+
+                Camera c;
+
+                double lungime, latime, inaltime;
+                int nrFerestre, locuri, cafea, nrArzatoare;
+                String pereti, blat;
+                boolean hota;
+                String[] cuv, val;
+
+                //Index
+                linie = file.readLine();
+                if(linie == null) break;
+
+                //Var pt camera
+                linie = file.readLine();
+                if(linie == null) break;
+                
+                cuv = linie.split(" ");
+                cuv[3] = cuv[3].substring(0, cuv[3].length()-1); // sterge punctul de la sfarsit
+                val = cuv[3].split("x");
+
+                lungime = Double.parseDouble(val[0]);
+                latime = Double.parseDouble(val[1]);
+                inaltime = Double.parseDouble(val[2]);
+                
+                linie = file.readLine();
+                if(linie == null) break;
+
+                cuv = linie.split(" ");
+                nrFerestre = Integer.parseInt(cuv[1]);
+                pereti = cuv[5].substring(0, cuv[5].length()-1);
+
+
+                c = new Camera(lungime, latime, inaltime, nrFerestre, pereti);
+                
+                System.out.println(c);
+                //Var pt bucatarie
+                linie = file.readLine();
+                if(linie == null) break;
+
+                cuv = linie.split(" ");
+                locuri = Integer.parseInt(cuv[5].substring(0, cuv[5].length()-1));
+                cafea = Integer.parseInt(cuv[7].substring(0, cuv[7].length()-2));
+                hota = cuv[9].contains("Da") ? true : false;
+                nrArzatoare = Integer.parseInt(cuv[11].substring(0, cuv[11].length()-1));
+                blat = cuv[13].substring(0, cuv[13].length()-1);
+
+
+                bucatarii.add(new Bucatarie(c, locuri, cafea, hota, nrArzatoare, blat));
+
+            }while(ok);
+
+            file.close();
+        }catch(IOException e){
+            System.out.println("Exceptie la citiread din fisier: " + e);
+        }
+    }
+
+
+
+    public static void updateFisier(String path){
+        String s;
+        try {
+            BufferedWriter file;
+            switch (path){
+                case dorF: 
+                    s = getDormitoareString();
+                    file = new BufferedWriter(new FileWriter(dorF));
+                    file.write(s);
+                    file.close();
+                    break;
+                case bucF:
+                    s = getBucatariiString();
+                    file = new BufferedWriter(new FileWriter(bucF));
+                    file.write(s);
+                    file.close();
+                    break;
+            }
+        }catch(IOException e){
+                System.out.println("Exceptie la scrierea in fisier: " + e);
+        }
+
     }
 
 }

@@ -30,6 +30,14 @@ public class Camera implements Securizabil,Informatii {
     codAcces = cod;
   }
 
+  public Camera(double lun, double lat, double h, int nrFerestre, String culoare){
+    numar++;
+    setMarime(lun, lat, h);
+    this.nrFerestre = nrFerestre;
+    culoarePereti = culoare;
+    incuiata = false;
+  }
+
   public Camera(Camera c){
     numar++;
     setMarime(c.lungime, c.latime, c.inaltime);

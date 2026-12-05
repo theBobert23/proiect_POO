@@ -1,0 +1,41 @@
+===VECTOR BUCATARII===
+Bucatarie #0
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Bucatarie | Locuri masa: 4, Cafea: 0g, Hota: Nu, Arzatoare: 4, Blat: laminat.
+Bucatarie #1
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Bucatarie | Locuri masa: 6, Cafea: 500g, Hota: Da, Arzatoare: 4, Blat: granit.
+Bucatarie #2
+Camera este de 2.0x3.0x1.8.
+Are 3 ferestre, si peretii albi.
+Tip: Bucatarie | Locuri masa: 2, Cafea: 100g, Hota: Da, Arzatoare: 2, Blat: laminat.
+Bucatarie #3
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Bucatarie | Locuri masa: 6, Cafea: 500g, Hota: Da, Arzatoare: 4, Blat: granit.
+Bucatarie #4
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Bucatarie | Locuri masa: 8, Cafea: 1000g, Hota: Da, Arzatoare: 5, Blat: cuart.
+Bucatarie #5
+Camera este de 2.0x3.0x1.8.
+Are 3 ferestre, si peretii albi.
+Tip: Bucatarie | Locuri masa: 2, Cafea: 100g, Hota: Da, Arzatoare: 2, Blat: laminat.
+Bucatarie #6
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Bucatarie | Locuri masa: 8, Cafea: 1000g, Hota: Da, Arzatoare: 5, Blat: cuart.
+Bucatarie #7
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Bucatarie | Locuri masa: 4, Cafea: 250g, Hota: Nu, Arzatoare: 4, Blat: lemn.
+Bucatarie #8
+Camera este de 2.0x2.0x2.0.
+Are 1 ferestre, si peretii rosii.
+Tip: Bucatarie | Locuri masa: 6, Cafea: 400g, Hota: Da, Arzatoare: 4, Blat: marmura.
+Bucatarie #9
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Bucatarie | Locuri masa: 2, Cafea: 50g, Hota: Nu, Arzatoare: 2, Blat: laminat.
