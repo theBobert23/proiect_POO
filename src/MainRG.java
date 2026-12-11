@@ -31,7 +31,8 @@ public class MainRG {
     static ArrayList<Dormitor> dormitoare = new ArrayList<>();
     static ArrayList<Bucatarie> bucatarii = new ArrayList<>();
     
-    static ArrayList<String> blaturi = new ArrayList<>(Arrays.asList("granit", "lemn", "cuart", "laminat"));
+    public static ArrayList<String> blaturi = new ArrayList<>(Arrays.asList("granit", "lemn", "cuart", "laminat"));
+    public static ArrayList<String> paturi = new ArrayList<>(Arrays.asList("single", "matrimonial", "king-size"));
 
     public static void main(String[] args) {
         
@@ -352,7 +353,6 @@ public class MainRG {
 
                 c = new Camera(lungime, latime, inaltime, nrFerestre, pereti);
                 
-                System.out.println(c);
                 //Var pt dormitor
                 linie = file.readLine();
                 if(linie == null) break;
@@ -363,7 +363,6 @@ public class MainRG {
                 balcon = cuv[8].equals("Da,") ? true : false;
                 tv = cuv[10].equals("Da,") ? true : false;
                 temp = Double.parseDouble(cuv[cuv.length-1].substring(0, cuv[cuv.length-1].length() - 3));
-                
 
                 dormitoare.add(new Dormitor(c, pat, nrDulapuri, balcon, tv, temp));
 
@@ -421,7 +420,6 @@ public class MainRG {
 
                 c = new Camera(lungime, latime, inaltime, nrFerestre, pereti);
                 
-                System.out.println(c);
                 //Var pt bucatarie
                 linie = file.readLine();
                 if(linie == null) break;
@@ -432,7 +430,6 @@ public class MainRG {
                 hota = cuv[9].contains("Da") ? true : false;
                 nrArzatoare = Integer.parseInt(cuv[11].substring(0, cuv[11].length()-1));
                 blat = cuv[13].substring(0, cuv[13].length()-1);
-
 
                 bucatarii.add(new Bucatarie(c, locuri, cafea, hota, nrArzatoare, blat));
 

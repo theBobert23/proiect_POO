@@ -1,11 +1,29 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
 
 public class FereastraRG {
 
   final int WIDTH = 1200;
   final int HEIGHT = 600;
   final int TAB_HEIGHT = 30;
+
+  final int BORDER = 100;
+  final int GAP = 10;
+
+  final int DIALOG_WIDTH = 800;
+  final int DIALOG_HEIGHT = 500;
+
+  enum ConditieDormitor {
+    PAT, DULAPURI, BALCON, TV, TEMPERATURA
+  }
+
+  enum ConditieBucatarie {
+    LOCURI, CAFEA, HOTA, ARZATOARE, BLAT
+  }
+
+
 
   enum TAB {
     TAB_DORMITOR, TAB_BUCATARIE
@@ -14,6 +32,7 @@ public class FereastraRG {
   TAB activ = TAB.TAB_DORMITOR;
 
   Font font = new Font(Font.SANS_SERIF, Font.BOLD, 15);
+  Font font_mare = new Font(Font.SANS_SERIF, Font.PLAIN, 25);
 
   private JFrame f;
 
@@ -105,13 +124,14 @@ public class FereastraRG {
     btnAfis.setBounds(50-offset, 20+gap, size.width, size.height);
 
     btnAfis.addActionListener( e -> {
-      String s = (activ == TAB.TAB_BUCATARIE) ? MainRG.getBucatariiString() : MainRG.getDormitoareString();
+      String s = ( t == TAB.TAB_BUCATARIE) ? MainRG.getBucatariiString() : MainRG.getDormitoareString();
       text.setText(s);
     });
 
     size = btnFiltru.getPreferredSize();
     btnFiltru.setBounds(WIDTH - size.width - 50 - offset, 20+gap, size.width, size.height);
 
+    btnFiltru.addActionListener( t == TAB.TAB_DORMITOR ? JDialogDormitor() : JDialogBucatarie());
     
     btnPanel.add(btnModifica);
     btnPanel.add(btnAfis);
@@ -147,4 +167,190 @@ public class FereastraRG {
 
   }
 
+
+  private ActionListener JDialogDormitor(){
+    return e -> {
+
+      int border = BORDER/4;
+      int H; // pt inaltimea pt lbl si rasp
+      Rectangle rect = new Rectangle();
+
+      JDialog dialog = new JDialog(f, "Alegere Filtre", true);
+      dialog.setSize(DIALOG_WIDTH, DIALOG_HEIGHT);
+      dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+      dialog.setLayout(null);
+
+      JLabel lbl;
+      int width, height;
+
+      JComboBox<String> pat = new JComboBox<>();
+      JTextField nrDulap = new JTextField();
+      ButtonGroup balcon = new ButtonGroup();
+      ButtonGroup tv = new ButtonGroup();
+      JTextField temp = new JTextField();
+
+      //conditie 1
+      lbl = new JLabel("Tip pat: ");
+      lbl.setFont(font_mare);
+      width = lbl.getPreferredSize().width;
+      height = lbl.getPreferredSize().height;
+      lbl.setBounds(border, border, width, height);
+
+      pat.addItem("-");
+      for(String tipPat : MainRG.paturi)
+        pat.addItem(tipPat);
+
+      pat.setFont(font_mare);
+      pat.setBounds(border+width+GAP, border, pat.getPreferredSize().width, pat.getPreferredSize().height);
+
+      dialog.add(pat);
+      dialog.add(lbl);
+
+      //conditie 2
+      lbl = new JLabel("Numar dulapuri: ");
+      lbl.setFont(font_mare);
+      width = lbl.getPreferredSize().width;
+      height = lbl.getPreferredSize().height;
+      lbl.setBounds(border, border+height+GAP*2, width, height);
+
+      nrDulap.setFont(font_mare);
+      nrDulap.setBounds(border+width+GAP, border+height+GAP*2, nrDulap.getPreferredSize().width+120, nrDulap.getPreferredSize().height);
+
+      dialog.add(nrDulap);
+      dialog.add(lbl);
+
+
+      //conditie 3
+      H = border+(height+GAP*2)*2;
+      lbl = new JLabel("Balcon: ");
+      lbl.setFont(font_mare);
+      width = lbl.getPreferredSize().width;
+      height = lbl.getPreferredSize().height;
+      lbl.setBounds(border, H, width, height);
+
+      JRadioButton balcon_da = new JRadioButton("Da");
+      balcon_da.setFont(font_mare);
+      rect = new Rectangle(border+width+GAP, H, balcon_da.getPreferredSize().width, balcon_da.getPreferredSize().height);
+      balcon_da.setBounds( rect );
+
+      JRadioButton balcon_nu = new JRadioButton("Nu");
+      balcon_nu.setFont(font_mare);
+      rect = new Rectangle(border+width+GAP+balcon_da.getPreferredSize().width+GAP, H, balcon_nu.getPreferredSize().width, balcon_nu.getPreferredSize().height);
+      balcon_nu.setBounds(rect);
+
+      //Adaugare in group
+      balcon.add(balcon_da);
+      balcon.add(balcon_nu);
+
+      dialog.add(lbl);
+      dialog.add(balcon_da);
+      dialog.add(balcon_nu);
+
+      //conditie 4
+      H = border+(height+GAP*2)*3;
+      lbl = new JLabel("TV: ");
+      lbl.setFont(font_mare);
+      width = lbl.getPreferredSize().width;
+      height = lbl.getPreferredSize().height;
+      lbl.setBounds(border, H, width, height);
+
+      JRadioButton tv_da = new JRadioButton("Da");
+      tv_da.setFont(font_mare);
+      rect = new Rectangle(border+width+GAP, H, tv_da.getPreferredSize().width, tv_da.getPreferredSize().height);
+      tv_da.setBounds( rect );
+
+      JRadioButton tv_nu = new JRadioButton("Nu");
+      tv_nu.setFont(font_mare);
+      rect = new Rectangle(border+width+GAP+tv_da.getPreferredSize().width+GAP, H, tv_nu.getPreferredSize().width, tv_nu.getPreferredSize().height);
+      tv_nu.setBounds(rect);
+
+      //Adaugare in group
+      tv.add(tv_da);
+      tv.add(tv_nu);
+
+      dialog.add(lbl);
+      dialog.add(tv_da);
+      dialog.add(tv_nu);
+
+      //conditie 5
+      H = border+(height+GAP*2)*4;
+      lbl = new JLabel("Temperatura preferata: ");
+      lbl.setFont(font_mare);
+      width = lbl.getPreferredSize().width;
+      height = lbl.getPreferredSize().height;
+      lbl.setBounds(border, H, width, height);
+
+      temp.setFont(font_mare);
+      temp.setBounds(border+width+GAP, H, temp.getPreferredSize().width+120, temp.getPreferredSize().height);
+
+      dialog.add(temp);
+      dialog.add(lbl);
+
+
+      JButton resetare = new JButton("Resetare");
+      resetare.setFont(font);
+      width = resetare.getPreferredSize().width;
+      height = resetare.getPreferredSize().height;
+      resetare.setBounds(DIALOG_WIDTH-border-width,border, width, height );
+
+      resetare.addActionListener(ev -> {
+        pat.setSelectedIndex(0);
+        nrDulap.setText("");
+        balcon.clearSelection();
+        tv.clearSelection();
+        temp.setText("");
+      });
+
+      dialog.add(resetare);
+
+
+
+      JButton aplica = new JButton("Aplica");
+      aplica.setFont(font);
+      width = aplica.getPreferredSize().width;
+      height = aplica.getPreferredSize().height;
+      aplica.setBounds(DIALOG_WIDTH-border-width,DIALOG_HEIGHT-border-height, width, height );
+
+      aplica.addActionListener( ev -> {
+
+        System.out.println(pat.getSelectedItem());
+
+        ArrayList<ConditieDormitor> conditii = new ArrayList<>();
+        if(!pat.getSelectedItem().equals("-"))
+          conditii.add(ConditieDormitor.PAT);
+
+
+        ArrayList<Dormitor> dormitoare = MainRG.getDormitoare();
+        StringBuffer s = new StringBuffer();
+        s.append("===VECTOR DORMITOARE FILTRAT===\n");
+        
+        for(Dormitor d : dormitoare){
+          boolean ok = true;
+          for(ConditieDormitor c : conditii){
+            switch (c){
+              case PAT:
+                
+                break;
+              case DULAPURI:
+
+            }
+          }
+          if(ok)
+            s.append(d.toString());
+        }
+        
+
+        dialog.dispose();
+      });
+      dialog.add(aplica);
+
+      dialog.setVisible(true);
+    };
+  }
+
+  private ActionListener JDialogBucatarie(){
+    return e -> {
+
+    };
+  }
 }
