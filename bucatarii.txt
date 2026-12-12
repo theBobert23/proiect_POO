@@ -18,7 +18,7 @@ Tip: Bucatarie | Locuri masa: 6, Cafea: 500g, Hota: Da, Arzatoare: 4, Blat: gran
 Bucatarie #4
 Camera este de 4.5x3.5x2.0.
 Are 3 ferestre, si peretii galbeni.
-Tip: Bucatarie | Locuri masa: 8, Cafea: 1000g, Hota: Da, Arzatoare: 5, Blat: cuart.
+Tip: Bucatarie | Locuri masa: 8, Cafea: 1000g, Hota: Da, Arzatoare: 3, Blat: cuart.
 Bucatarie #5
 Camera este de 2.0x3.0x1.8.
 Are 3 ferestre, si peretii albi.
