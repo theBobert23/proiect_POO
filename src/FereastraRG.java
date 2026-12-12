@@ -12,8 +12,8 @@ public class FereastraRG {
   final int BORDER = 100;
   final int GAP = 10;
 
-  final int DIALOG_WIDTH = 800;
-  final int DIALOG_HEIGHT = 500;
+  final int DIALOG_WIDTH = 700;
+  final int DIALOG_HEIGHT = 400;
 
   enum ConditieDormitor {
     PAT, DULAPURI, BALCON, TV, TEMPERATURA
@@ -131,7 +131,7 @@ public class FereastraRG {
     size = btnFiltru.getPreferredSize();
     btnFiltru.setBounds(WIDTH - size.width - 50 - offset, 20+gap, size.width, size.height);
 
-    btnFiltru.addActionListener( t == TAB.TAB_DORMITOR ? JDialogDormitor() : JDialogBucatarie());
+    btnFiltru.addActionListener( t == TAB.TAB_DORMITOR ? JDialogDormitor(text) : JDialogBucatarie());
     
     btnPanel.add(btnModifica);
     btnPanel.add(btnAfis);
@@ -168,7 +168,7 @@ public class FereastraRG {
   }
 
 
-  private ActionListener JDialogDormitor(){
+  private ActionListener JDialogDormitor(JTextArea text){
     return e -> {
 
       int border = BORDER/4;
@@ -216,8 +216,15 @@ public class FereastraRG {
       nrDulap.setFont(font_mare);
       nrDulap.setBounds(border+width+GAP, border+height+GAP*2, nrDulap.getPreferredSize().width+120, nrDulap.getPreferredSize().height);
 
+      JLabel errDulap = new JLabel("*Introduceti un numar valid! ( >0 ) ");
+      errDulap.setFont(font);
+      errDulap.setForeground(Color.RED);
+      errDulap.setBounds(nrDulap.getX()+nrDulap.getWidth()+GAP, border+height+GAP*2, errDulap.getPreferredSize().width, errDulap.getPreferredSize().height);
+      errDulap.setVisible(false);
+
       dialog.add(nrDulap);
       dialog.add(lbl);
+      dialog.add(errDulap);
 
 
       //conditie 3
@@ -283,8 +290,15 @@ public class FereastraRG {
       temp.setFont(font_mare);
       temp.setBounds(border+width+GAP, H, temp.getPreferredSize().width+120, temp.getPreferredSize().height);
 
+      JLabel errTemp = new JLabel("*Introduceti un numar valid! [ 18-24 ] ");
+      errTemp.setFont(font);
+      errTemp.setForeground(Color.RED);
+      errTemp.setBounds(temp.getX()+temp.getWidth()+GAP, H, errTemp.getPreferredSize().width, errTemp.getPreferredSize().height);
+      errTemp.setVisible(false);
+
       dialog.add(temp);
       dialog.add(lbl);
+      dialog.add(errTemp);
 
 
       JButton resetare = new JButton("Resetare");
@@ -299,6 +313,9 @@ public class FereastraRG {
         balcon.clearSelection();
         tv.clearSelection();
         temp.setText("");
+
+        errDulap.setVisible(false);
+        errTemp.setVisible(false);
       });
 
       dialog.add(resetare);
@@ -313,12 +330,47 @@ public class FereastraRG {
 
       aplica.addActionListener( ev -> {
 
-        System.out.println(pat.getSelectedItem());
-
         ArrayList<ConditieDormitor> conditii = new ArrayList<>();
+
+        //c1
         if(!pat.getSelectedItem().equals("-"))
           conditii.add(ConditieDormitor.PAT);
 
+        //c2
+        int valDulap=-1;
+        if(!nrDulap.getText().isEmpty())
+          try {
+            valDulap = Integer.parseInt(nrDulap.getText());
+            if(valDulap <= 0)
+              throw(new Exception());
+            conditii.add(ConditieDormitor.DULAPURI);
+            errDulap.setVisible(false);
+          }catch(Exception ex){
+            errDulap.setVisible(true);
+            return;
+          }
+
+        //c3
+        if(balcon.getSelection() != null )
+          conditii.add(ConditieDormitor.BALCON);
+
+        //c4
+        if(tv.getSelection() != null )
+          conditii.add(ConditieDormitor.TV);
+
+        //c5
+        int valTemp=-1;
+        if(!temp.getText().isEmpty())
+          try{
+            valTemp = Integer.parseInt(temp.getText());
+            if(valTemp < 18 || valTemp > 24)
+              throw(new Exception());
+            conditii.add(ConditieDormitor.TEMPERATURA);
+            errTemp.setVisible(false);
+          }catch(Exception ex){
+            errTemp.setVisible(true);
+            return;
+          }
 
         ArrayList<Dormitor> dormitoare = MainRG.getDormitoare();
         StringBuffer s = new StringBuffer();
@@ -329,18 +381,46 @@ public class FereastraRG {
           for(ConditieDormitor c : conditii){
             switch (c){
               case PAT:
-                
+                if(!d.getTipPat().equals(pat.getSelectedItem()))
+                  ok=false;
                 break;
               case DULAPURI:
-
+                if(d.getNrDulapuri() != valDulap)
+                  ok=false;
+                break;
+              case BALCON:
+                boolean val = balcon_da.isSelected();
+                if(!d.areBalcon() == val)
+                  ok=false;
+                break;
+              case TV:
+                boolean val2 = tv_da.isSelected();
+                if(!d.areTelevizor() == val2)
+                  ok=false;
+                break;
+              case TEMPERATURA:
+                if(d.getTemperaturaPreferata() != valTemp )
+                  ok=false;
+                break;
             }
+            if(!ok)
+              break;
           }
-          if(ok)
-            s.append(d.toString());
+          if(ok){
+            s.append("Dormitor #" + dormitoare.indexOf(d) + "\n");
+            s.append(d.toString() + "\n");
+          }
+
         }
+
+        // StringBuffer.equals(String) => always false
+        if(s.toString().equals("===VECTOR DORMITOARE FILTRAT===\n"))
+          s = new StringBuffer("Nu exista Dormitoare care satisfac aceste conditii!");
         
+        text.setText(s.toString());
 
         dialog.dispose();
+
       });
       dialog.add(aplica);
 
