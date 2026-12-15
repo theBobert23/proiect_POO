@@ -60,7 +60,8 @@ public class MainIVN{
             System.out.println((i + 1) + ". " + vectorSpitale[i]);
 
         }
-        Scanner sc = new Scanner(System.in);
+        /*
+       Scanner sc = new Scanner(System.in);
         System.out.println("1. Filtrare scoli");
         System.out.println("2. Filtrare spitale");
 
@@ -82,6 +83,8 @@ public class MainIVN{
         }
 
         sc.close();
+
+        */(new FereastraFiltrareMihaita(vectorScoli,vectorSpitale)).setVisible(true);
     }
 
 
