@@ -14,6 +14,7 @@ public class FereastraRG {
 
   final int DIALOG_WIDTH = 700;
   final int DIALOG_HEIGHT = 400;
+  final int DIALOG_HEIGHT2 = 900;
 
   enum ConditieDormitor {
     PAT, DULAPURI, BALCON, TV, TEMPERATURA
@@ -30,6 +31,7 @@ public class FereastraRG {
   TAB activ = TAB.TAB_DORMITOR;
 
   Font font = new Font(Font.SANS_SERIF, Font.BOLD, 15);
+  Font font_mediu = new Font(Font.SANS_SERIF, Font.BOLD, 20);
   Font font_mare = new Font(Font.SANS_SERIF, Font.PLAIN, 25);
 
   private JFrame f;
@@ -116,7 +118,8 @@ public class FereastraRG {
     Dimension size = btnModifica.getPreferredSize();
     btnModifica.setBounds(WIDTH/2 - size.width/2, 20, size.width, size.height);
 
-    btnModifica.addActionListener( (t == TAB.TAB_DORMITOR) ? JDialogModificaDormitor() : JDialogModificaBucatarie() );
+    btnModifica.addActionListener( JDialogModifica(t) );
+
     //pt aliniere cu scrollpane si btn afis
     int offset = 4;
 
@@ -678,15 +681,498 @@ public class FereastraRG {
     };
   }
 
-  private ActionListener JDialogModificaDormitor(){
+  private ActionListener JDialogModifica(TAB t){
     return e -> {
 
+      int border = BORDER/3;
+
+      // h pt panel sus
+      int H=300;
+      int width, height;
+      Rectangle rect;
+
+      JDialog dialog = new JDialog(f, "Modifica vectorul " + ((t==TAB.TAB_BUCATARIE) ? "bucatarie" : "dormitoare"), true);
+      dialog.setSize(DIALOG_WIDTH, DIALOG_HEIGHT2);
+      dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+      dialog.setLayout(null);
+
+      rect =  new Rectangle(border, border, DIALOG_WIDTH-border*2, H);
+      dialog.add((t==TAB.TAB_DORMITOR) ? getPanelDormitor(rect) : getPanelBucatarie(rect));
+
+      JPanel fundalSterge = new JPanel();
+      Dimension d = new Dimension((DIALOG_WIDTH-2*border)/2+50, DIALOG_HEIGHT2-border*2-H-GAP);
+      fundalSterge.setBounds(new Rectangle(new Point(DIALOG_WIDTH/2-d.width/2, border+H+GAP), d));
+      fundalSterge.setBackground(new Color(230, 116, 116));
+
+      fundalSterge.setLayout(null);
+
+      //afisarea vec pt stergere
+      ArrayList<JCheckBox> grup = new ArrayList<>();
+      JPanel vecList = new JPanel();
+      vecList.setLayout(new BoxLayout(vecList, BoxLayout.Y_AXIS));
+
+      ArrayList<Dormitor> vec = MainRG.getDormitoare();
+      for(int i = 0; i < vec.size(); i++){
+        JCheckBox btn = new JCheckBox("Dormitor #" + i);
+        btn.setFont(font_mediu);
+        btn.setBounds(20, 20+i*30, btn.getPreferredSize().width, btn.getPreferredSize().height);
+        grup.add(btn);
+        vecList.add(btn);
+      }
+
+      JScrollPane scroll = new JScrollPane(vecList);
+      width = fundalSterge.getPreferredSize().width-40;
+      height = fundalSterge.getPreferredSize().height-40-50;
+      scroll.setPreferredSize(new Dimension(width, height));
+      scroll.setBounds(20,20, width, height);
+
+      fundalSterge.add(scroll);
+
+      JButton sterge = new JButton("Sterge");
+      width = sterge.getPreferredSize().width;
+      height = sterge.getPreferredSize().height;
+      sterge.setBounds(fundalSterge.getWidth()/2-width/2, scroll.getPreferredSize().height+40 , width, height);
+
+      sterge.addActionListener( ev -> {
+
+        for (int i = grup.size() - 1; i >= 0; i--) 
+            if (grup.get(i).isSelected()) 
+              vec.remove(i);
+
+        vecList.removeAll();
+        grup.clear();
+
+        for (int i = 0; i < vec.size(); i++) {
+          JCheckBox btn = (t == TAB.TAB_BUCATARIE) ? new JCheckBox("Bucatarie #" + i) : new JCheckBox("Dormitor #" + i);
+          btn.setFont(font_mediu);
+          grup.add(btn);
+          vecList.add(btn);
+        }
+
+         
+        vecList.revalidate();
+        vecList.repaint();
+
+      });
+
+      fundalSterge.add(sterge);
+
+      dialog.add(fundalSterge);
+      
+      JButton gata = new JButton("Gata");
+      gata.setFont(font_mare);
+      width = gata.getPreferredSize().width;
+      height = gata.getPreferredSize().height;
+      gata.setBounds(DIALOG_WIDTH-border-width, DIALOG_HEIGHT2-border-height, width, height);
+
+      gata.addActionListener( ev -> {
+        dialog.dispose();
+      });
+
+      dialog.add(gata);
+
+      dialog.setVisible(true);
     };
   }
 
-  private ActionListener JDialogModificaBucatarie(){
-    return e -> {
+  private JPanel getPanelDormitor(Rectangle bounds){
+    JPanel panel = new JPanel();
 
-    };
+    JLabel lbl;
+    // Valori
+    JComboBox<String> pat = new JComboBox<>();
+    JTextField nrDulap = new JTextField();
+    ButtonGroup balcon = new ButtonGroup();
+    JRadioButton balcon_da = new JRadioButton("Da"), balcon_nu = new JRadioButton("Nu");
+    ButtonGroup tv = new ButtonGroup();
+    JRadioButton tv_da = new JRadioButton("Da"), tv_nu = new JRadioButton("Nu");
+    JTextField temp = new JTextField();
+
+    // Asteriscuri roșii (ascunse inițial)
+    JLabel errPat = creeazaAsterisc();
+    JLabel errNrDulap = creeazaAsterisc();
+    JLabel errBalcon = creeazaAsterisc();
+    JLabel errTv = creeazaAsterisc();
+    JLabel errTemp = creeazaAsterisc();
+
+    panel.setBounds(bounds);
+    panel.setBackground(new Color(200, 200, 200));
+    panel.setLayout(new FlowLayout());
+
+    // 1. Tip pat
+    pat.addItem("-");
+    for (String tipPat : MainRG.paturi)
+        pat.addItem(tipPat);
+
+    lbl = new JLabel("Tip pat: ");
+    lbl.setFont(font_mediu);
+    pat.setFont(font_mediu);
+
+    panel.add(lbl);
+    panel.add(pat);
+    panel.add(errPat);
+    panel.add(new JLabel("|"));
+
+    // 2. Nr dulapuri
+    lbl = new JLabel("Nr dulapuri: ");
+    lbl.setFont(font_mediu);
+    nrDulap.setFont(font_mediu);
+    nrDulap.setPreferredSize(new Dimension(70, lbl.getPreferredSize().height));
+
+    panel.add(lbl);
+    panel.add(nrDulap);
+    panel.add(errNrDulap);
+    panel.add(new JLabel("|"));
+
+    // 3. Balcon (pe aceeași linie)
+    JPanel panelBalcon = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
+    panelBalcon.setOpaque(false);
+
+    lbl = new JLabel("Balcon? ");
+    lbl.setFont(font_mediu);
+    balcon_da.setFont(font_mediu);
+    balcon_nu.setFont(font_mediu);
+    balcon_da.setOpaque(false);
+    balcon_nu.setOpaque(false);
+
+    balcon.add(balcon_da);
+    balcon.add(balcon_nu);
+
+    panelBalcon.add(lbl);
+    panelBalcon.add(balcon_da);
+    panelBalcon.add(balcon_nu);
+    panelBalcon.add(errBalcon);
+
+    panel.add(panelBalcon);
+    panel.add(new JLabel("|"));
+
+    // 4. TV (pe aceeași linie)
+    JPanel panelTv = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
+    panelTv.setOpaque(false);
+
+    lbl = new JLabel("TV? ");
+    lbl.setFont(font_mediu);
+    tv_da.setFont(font_mediu);
+    tv_nu.setFont(font_mediu);
+    tv_da.setOpaque(false);
+    tv_nu.setOpaque(false);
+
+    tv.add(tv_da);
+    tv.add(tv_nu);
+
+    panelTv.add(lbl);
+    panelTv.add(tv_da);
+    panelTv.add(tv_nu);
+    panelTv.add(errTv);
+
+    panel.add(panelTv);
+    panel.add(new JLabel("|"));
+
+    // 5. Temperatura
+    lbl = new JLabel("Temperatura: ");
+    lbl.setFont(font_mediu);
+    temp.setFont(font_mediu);
+    temp.setPreferredSize(new Dimension(70, lbl.getPreferredSize().height));
+
+    panel.add(lbl);
+    panel.add(temp);
+    panel.add(errTemp);
+    panel.add(new JLabel("|"));
+
+    // Buton + mesaje dedesubt
+    JPanel panelButon = new JPanel(new GridLayout(3, 1));
+    panelButon.setOpaque(false);
+
+    JButton btnCreeaza = new JButton("Creeaza");
+    btnCreeaza.setFont(font_mediu);
+
+    JLabel lblEroare = new JLabel("Eroare", SwingConstants.CENTER);
+    lblEroare.setFont(font_mediu);
+    lblEroare.setForeground(Color.RED);
+    lblEroare.setVisible(false);
+
+    JLabel lblSucces = new JLabel("Obiect creat cu succes!", SwingConstants.CENTER);
+    lblSucces.setFont(font_mediu);
+    lblSucces.setForeground(new Color(0, 150, 0));
+    lblSucces.setVisible(false);
+
+    panelButon.add(btnCreeaza);
+    panelButon.add(lblEroare);
+    panelButon.add(lblSucces);
+    panel.add(panelButon);
+
+    // Validare și creare obiect la click
+    btnCreeaza.addActionListener(e -> {
+        boolean areEroare = false;
+        int valNrDulap = 0;
+        double valTemp = 0; // schimbă în int dacă în clasa Dormitor e int
+
+        // 1. Verificare Tip pat
+        if (pat.getSelectedIndex() == 0) {
+            errPat.setVisible(true);
+            areEroare = true;
+        } else {
+            errPat.setVisible(false);
+        }
+
+        // 2. Verificare Nr dulapuri (> 0)
+        try {
+            valNrDulap = Integer.parseInt(nrDulap.getText().trim());
+            if (valNrDulap <= 0) throw new NumberFormatException();
+            errNrDulap.setVisible(false);
+        } catch (NumberFormatException ex) {
+            errNrDulap.setVisible(true);
+            areEroare = true;
+        }
+
+        // 3. Verificare Balcon
+        if (!balcon_da.isSelected() && !balcon_nu.isSelected()) {
+            errBalcon.setVisible(true);
+            areEroare = true;
+        } else {
+            errBalcon.setVisible(false);
+        }
+
+        // 4. Verificare TV
+        if (!tv_da.isSelected() && !tv_nu.isSelected()) {
+            errTv.setVisible(true);
+            areEroare = true;
+        } else {
+            errTv.setVisible(false);
+        }
+
+        // 5. Verificare Temperatura (> 0)
+        try {
+            valTemp = Double.parseDouble(temp.getText().trim());
+            if (valTemp <= 0) throw new NumberFormatException();
+            errTemp.setVisible(false);
+        } catch (NumberFormatException ex) {
+            errTemp.setVisible(true);
+            areEroare = true;
+        }
+
+        lblEroare.setVisible(areEroare);
+        lblSucces.setVisible(!areEroare);
+
+        if (!areEroare) {
+            String tipPat = (String) pat.getSelectedItem();
+            boolean areBalcon = balcon_da.isSelected();
+            boolean areTv = tv_da.isSelected();
+
+            // Verifică ordinea parametrilor din constructorul clasei Dormitor și numele listei/fișierului:
+            MainRG.dormitoare.add(new Dormitor(tipPat, valNrDulap, areBalcon, areTv, valTemp));
+            MainRG.updateFisier("dormitoare.txt");
+
+            // Resetare câmpuri
+            pat.setSelectedIndex(0);
+            nrDulap.setText("");
+            balcon.clearSelection();
+            tv.clearSelection();
+            temp.setText("");
+        }
+    });
+
+    return panel;
   }
+
+  private JPanel getPanelBucatarie(Rectangle bounds) {
+    JPanel panel = new JPanel();
+
+    JLabel lbl;
+    // Valori
+    JTextField locuri = new JTextField();
+    JTextField cafea = new JTextField();
+    ButtonGroup hota = new ButtonGroup();
+    JRadioButton hota_da = new JRadioButton("Da"), hota_nu = new JRadioButton("Nu");
+    JComboBox<String> arzatoare = new JComboBox<>();
+    JComboBox<String> blat = new JComboBox<>();
+
+    // Asteriscuri roșii (ascunse inițial)
+    JLabel errLocuri = creeazaAsterisc();
+    JLabel errCafea = creeazaAsterisc();
+    JLabel errHota = creeazaAsterisc();
+    JLabel errArzatoare = creeazaAsterisc();
+    JLabel errBlat = creeazaAsterisc();
+
+    panel.setBounds(bounds);
+    panel.setBackground(new Color(200, 200, 200));
+    panel.setLayout(new FlowLayout());
+
+    // 1. Locuri la masa
+    lbl = new JLabel("Locuri la masa: ");
+    lbl.setFont(font_mediu);
+    locuri.setFont(font_mediu);
+    locuri.setPreferredSize(new Dimension(70, lbl.getPreferredSize().height));
+
+    panel.add(lbl);
+    panel.add(locuri);
+    panel.add(errLocuri);
+    panel.add(new JLabel("|"));
+
+    // 2. Cantitate cafea
+    lbl = new JLabel("Cantitate cafea: ");
+    lbl.setFont(font_mediu);
+    cafea.setFont(font_mediu);
+    cafea.setPreferredSize(new Dimension(70, lbl.getPreferredSize().height));
+
+    panel.add(lbl);
+    panel.add(cafea);
+    panel.add(errCafea);
+    panel.add(new JLabel("|"));
+
+    // 3. Hota
+    JPanel panelHota = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 0));
+    panelHota.setOpaque(false);
+
+    lbl = new JLabel("Hota? ");
+    lbl.setFont(font_mediu);
+    hota_da.setFont(font_mediu);
+    hota_nu.setFont(font_mediu);
+    hota_da.setOpaque(false);
+    hota_nu.setOpaque(false);
+
+    hota.add(hota_da);
+    hota.add(hota_nu);
+
+    panelHota.add(lbl);
+    panelHota.add(hota_da);
+    panelHota.add(hota_nu);
+    panelHota.add(errHota);
+
+    panel.add(panelHota);
+    panel.add(new JLabel("|"));
+
+    // 4. Arzatoare
+    arzatoare.addItem("-");
+    for (int i = 1; i <= 4; i++)
+        arzatoare.addItem("" + i);
+    lbl = new JLabel("Arzatoare: ");
+    lbl.setFont(font_mediu);
+    arzatoare.setFont(font_mediu);
+
+    panel.add(lbl);
+    panel.add(arzatoare);
+    panel.add(errArzatoare);
+    panel.add(new JLabel("|"));
+
+    // 5. Blat
+    blat.addItem("-");
+    for (String b : MainRG.blaturi)
+        blat.addItem(b);
+    lbl = new JLabel("Blat: ");
+    lbl.setFont(font_mediu);
+    blat.setFont(font_mediu);
+
+    panel.add(lbl);
+    panel.add(blat);
+    panel.add(errBlat);
+    panel.add(new JLabel("|"));
+
+    // Buton + mesaj de eroare dedesubt
+    JPanel panelButon = new JPanel(new GridLayout(2, 1));
+    panelButon.setOpaque(false);
+
+    JButton btnFiltreaza = new JButton("Creeaza");
+    btnFiltreaza.setFont(font_mediu);
+
+    JLabel lblEroare = new JLabel("Eroare", SwingConstants.CENTER);
+    lblEroare.setFont(font_mediu);
+    lblEroare.setForeground(Color.RED);
+    lblEroare.setVisible(false);
+
+    JLabel lblSucces = new JLabel("Obiect creat cu succes!", SwingConstants.CENTER);
+    lblSucces.setFont(font_mediu);
+    lblSucces.setForeground(new Color(0, 150, 0));
+    lblSucces.setVisible(false);
+
+    panelButon.add(btnFiltreaza);
+    panelButon.add(lblEroare);
+    panelButon.add(lblSucces);
+    panel.add(panelButon);
+
+    // Validare și creare obiect la click
+    btnFiltreaza.addActionListener(e -> {
+        boolean areEroare = false;
+        int valLocuri = 0;
+        int valCafea = 0; 
+        
+      try {
+            valLocuri = Integer.parseInt(locuri.getText().trim());
+            if (valLocuri <= 0) throw new NumberFormatException();
+            errLocuri.setVisible(false);
+        } catch (NumberFormatException ex) {
+            errLocuri.setVisible(true);
+            areEroare = true;
+            lblSucces.setVisible(false);
+        }
+
+        try {
+            valCafea = Integer.parseInt(cafea.getText().trim());
+            if (valCafea <= 0) throw new NumberFormatException();
+            errCafea.setVisible(false);
+        } catch (NumberFormatException ex) {
+            errCafea.setVisible(true);
+            areEroare = true;
+            lblSucces.setVisible(false);
+        }
+
+        if (!hota_da.isSelected() && !hota_nu.isSelected()) {
+            errHota.setVisible(true);
+            areEroare = true;
+            lblSucces.setVisible(false);
+        } else {
+            errHota.setVisible(false);
+        }
+
+        if (arzatoare.getSelectedIndex() == 0) {
+            errArzatoare.setVisible(true);
+            areEroare = true;
+            lblSucces.setVisible(false);
+        } else {
+            errArzatoare.setVisible(false);
+        }
+
+        if (blat.getSelectedIndex() == 0) {
+            errBlat.setVisible(true);
+            areEroare = true;
+            lblSucces.setVisible(false);
+        } else {
+            errBlat.setVisible(false);
+        }
+
+        lblEroare.setVisible(areEroare);
+
+        if (!areEroare) {
+            boolean areHota = hota_da.isSelected();
+            int nrArzatoare = Integer.parseInt((String) arzatoare.getSelectedItem());
+            String tipBlat = (String) blat.getSelectedItem();
+
+            MainRG.bucatarii.add(new Bucatarie(valLocuri, valCafea, areHota, nrArzatoare, tipBlat));
+            MainRG.updateFisier("bucatarii.txt");
+
+            lblSucces.setVisible(true);
+
+            // Resetare câmpuri
+            locuri.setText("");
+            cafea.setText("");
+            hota.clearSelection();
+            arzatoare.setSelectedIndex(0);
+            blat.setSelectedIndex(0);
+
+        }
+    });
+
+    return panel;
+}
+
+  private JLabel creeazaAsterisc() {
+      JLabel ast = new JLabel("*");
+      ast.setFont(font_mediu);
+      ast.setForeground(Color.RED);
+      ast.setVisible(false);
+      return ast;
+  }
+  
+
+
 }
