@@ -24,6 +24,14 @@ public class Dormitor extends Camera {
         this.temperaturaPreferata = temperaturaPreferata;
     }
 
+    public Dormitor(String tipPat, int nrDulapuri, boolean balcon, boolean televizor, double temperaturaPreferata){
+        this.tipPat = tipPat;
+        this.nrDulapuri = nrDulapuri;
+        this.balcon = balcon;
+        this.televizor = televizor;
+        this.temperaturaPreferata = temperaturaPreferata;
+    }
+
     public Dormitor(Dormitor d) {
         super(d);
         tipPat = d.tipPat;

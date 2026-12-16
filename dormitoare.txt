@@ -1,0 +1,41 @@
+===VECTOR DORMITOARE===
+Dormitor #0
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Dormitor | Pat: null, Dulapuri: 0, Balcon: Nu, TV: Nu, Temp. preferata: 0.0°C.
+Dormitor #1
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Dormitor | Pat: matrimonial, Dulapuri: 2, Balcon: Da, TV: Da, Temp. preferata: 21.5°C.
+Dormitor #2
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Dormitor | Pat: single, Dulapuri: 1, Balcon: Nu, TV: Nu, Temp. preferata: 20.0°C.
+Dormitor #3
+Camera este de 2.0x3.0x1.8.
+Are 3 ferestre, si peretii albi.
+Tip: Dormitor | Pat: king-size, Dulapuri: 3, Balcon: Da, TV: Da, Temp. preferata: 22.0°C.
+Dormitor #4
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Dormitor | Pat: matrimonial, Dulapuri: 2, Balcon: Da, TV: Da, Temp. preferata: 21.5°C.
+Dormitor #5
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Dormitor | Pat: matrimonial, Dulapuri: 2, Balcon: Nu, TV: Da, Temp. preferata: 21.0°C.
+Dormitor #6
+Camera este de 2.0x2.0x2.0.
+Are 1 ferestre, si peretii rosii.
+Tip: Dormitor | Pat: single, Dulapuri: 1, Balcon: Da, TV: Nu, Temp. preferata: 19.5°C.
+Dormitor #7
+Camera este de 10.0x10.0x10.0.
+Are 0 ferestre, si peretii nevopsiti.
+Tip: Dormitor | Pat: null, Dulapuri: 0, Balcon: Nu, TV: Nu, Temp. preferata: 0.0°C.
+Dormitor #8
+Camera este de 2.0x3.0x1.8.
+Are 3 ferestre, si peretii albi.
+Tip: Dormitor | Pat: king-size, Dulapuri: 3, Balcon: Da, TV: Da, Temp. preferata: 22.0°C.
+Dormitor #9
+Camera este de 4.5x3.5x2.0.
+Are 3 ferestre, si peretii galbeni.
+Tip: Dormitor | Pat: single, Dulapuri: 1, Balcon: Nu, TV: Da, Temp. preferata: 20.5°C.

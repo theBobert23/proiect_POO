@@ -26,6 +26,17 @@ public class Bucatarie extends Camera {
         this.tipBlat = tipBlat;
     }
 
+    public Bucatarie( int locuri, int cafea, boolean hota, int nrArzatoare, String tipBlat){
+        locuriMasa = locuri;
+        if (cafea < 0)
+            throw new RuntimeException("Cantitate negativa invalida pentru cantitate cafea.");
+        cantCafea = cafea;
+        this.hota = hota;
+        this.nrArzatoare = nrArzatoare;
+        this.tipBlat = tipBlat;
+
+    }
+
     public Bucatarie(Bucatarie b) {
         super(b);
         locuriMasa = b.locuriMasa;
